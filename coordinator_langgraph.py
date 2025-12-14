@@ -33,6 +33,10 @@ class SecuritySystemState(TypedDict):
     timestamp: str
     correlation_results: Dict[str, Any]
 
+def add_alerts(x: List[Dict[str, Any]], y: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Helper function to add alerts lists"""
+    return x + y
+
 class LangGraphCoordinator:
     def __init__(self, config: Optional[Dict[str, Any]] = None):
         if not LANGGRAPH_AVAILABLE:
@@ -86,7 +90,9 @@ class LangGraphCoordinator:
             "vulnerability_scanner": "vulnerability_scanner", "continue": "correlate_results"
         })
         workflow.add_conditional_edges("threat_intel", self._route_after_threat_intel, {
-            "incident_response": "incident_response", "continue": "correlate_results"
+            "vulnerability_scanner": "vulnerability_scanner",
+            "incident_response": "incident_response", 
+            "continue": "correlate_results"
         })
         workflow.add_conditional_edges("vulnerability_scanner", self._route_after_vulnerability_scanner, {
             "policy_checker": "policy_checker", "incident_response": "incident_response", "continue": "correlate_results"
@@ -117,17 +123,32 @@ class LangGraphCoordinator:
     
     def _threat_intel_node(self, state: SecuritySystemState) -> SecuritySystemState:
         self.logger.info("Processing indicators through Threat Intelligence Agent")
+        self.logger.info(f"Indicators in state: {len(state.get('indicators', []))}")
         threat_intel = self.agents["threat_intel"]
         alerts = []
-        for indicator in state.get("indicators", []):
-            indicator_alerts = threat_intel.correlate_threat(indicator, indicator.get("context"))
-            alerts.extend([a.to_dict() for a in indicator_alerts])
+        # Process indicators from input
+        processed_indicators = set()
+        indicators = state.get("indicators", [])
+        self.logger.info(f"Processing {len(indicators)} indicators")
+        for indicator in indicators:
+            # Create a unique key for this indicator
+            indicator_key = f"{indicator.get('ip_address', '')}_{indicator.get('domain', '')}"
+            if indicator_key not in processed_indicators:
+                processed_indicators.add(indicator_key)
+                indicator_alerts = threat_intel.correlate_threat(indicator, indicator.get("context"))
+                self.logger.info(f"Generated {len(indicator_alerts)} alerts for indicator {indicator_key}")
+                alerts.extend([a.to_dict() for a in indicator_alerts])
+        # Also check log alerts for IP addresses (but avoid duplicates)
+        processed_ips = set()
         for alert_dict in state.get("log_alerts", []):
-            if "ip_address" in alert_dict.get("details", {}):
+            ip = alert_dict.get("details", {}).get("ip_address")
+            if ip and ip not in processed_ips:
+                processed_ips.add(ip)
                 indicator_alerts = threat_intel.correlate_threat(
-                    {"ip_address": alert_dict["details"]["ip_address"]}, {"source": "log_monitor"}
+                    {"ip_address": ip}, {"source": "log_monitor"}
                 )
                 alerts.extend([a.to_dict() for a in indicator_alerts])
+        self.logger.info(f"Total threat alerts generated: {len(alerts)}")
         state["threat_alerts"] = alerts
         state["current_step"] = "threat_intel"
         for alert_dict in alerts:
@@ -138,11 +159,19 @@ class LangGraphCoordinator:
     
     def _vulnerability_scanner_node(self, state: SecuritySystemState) -> SecuritySystemState:
         self.logger.info("Scanning system through Vulnerability Scanner Agent")
+        system_info = state.get("system_info")
+        self.logger.info(f"System info present: {system_info is not None}")
+        if system_info:
+            self.logger.info(f"System info keys: {list(system_info.keys())}")
         vuln_scanner = self.agents["vulnerability_scanner"]
         alerts = []
-        if state.get("system_info"):
-            system_alerts = vuln_scanner.scan_system(state["system_info"])
+        if system_info:
+            system_alerts = vuln_scanner.scan_system(system_info)
+            self.logger.info(f"Generated {len(system_alerts)} vulnerability alerts")
             alerts.extend([a.to_dict() for a in system_alerts])
+        else:
+            self.logger.warning("No system_info in state for vulnerability scanner")
+        self.logger.info(f"Total vulnerability alerts: {len(alerts)}")
         state["vulnerability_alerts"] = alerts
         state["current_step"] = "vulnerability_scanner"
         for alert_dict in alerts:
@@ -223,16 +252,26 @@ class LangGraphCoordinator:
         return state
     
     def _route_after_log_monitor(self, state: SecuritySystemState) -> str:
+        # Always route to threat_intel if indicators are provided
+        if state.get("indicators"):
+            return "threat_intel"
+        # Route to vulnerability scanner if system_info is provided
+        if state.get("system_info"):
+            return "vulnerability_scanner"
+        # Check for high severity alerts from logs
         alerts = state.get("log_alerts", [])
         if any(a.get("severity") in ["high", "critical"] for a in alerts):
             return "incident_response"
+        # Check for IP addresses in log alerts
         if any("ip_address" in a.get("details", {}) for a in alerts):
             return "threat_intel"
-        if state.get("system_info"):
-            return "vulnerability_scanner"
         return "continue"
     
     def _route_after_threat_intel(self, state: SecuritySystemState) -> str:
+        # Always route to vulnerability scanner if system_info is provided
+        if state.get("system_info"):
+            return "vulnerability_scanner"
+        # Check for high severity alerts
         alerts = state.get("threat_alerts", [])
         if alerts and any(a.get("severity") in ["high", "critical"] for a in alerts):
             return "incident_response"
