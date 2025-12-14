@@ -27,53 +27,210 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Custom CSS for better styling
+# Custom CSS for soft professional styling
 st.markdown("""
     <style>
+    /* Main Header - Soft and Subtle */
     .main-header {
         font-size: 3rem;
-        font-weight: bold;
-        color: #1f77b4;
+        font-weight: 600;
+        color: #E8EAED;
         text-align: center;
-        margin-bottom: 1rem;
+        margin-bottom: 0.5rem;
+        letter-spacing: 1px;
     }
+    
+    /* Subtitle */
+    h3 {
+        color: #9AA0A6 !important;
+        text-align: center;
+        font-weight: 300;
+        letter-spacing: 0.5px;
+    }
+    
+    /* Agent Cards - Soft Background */
     .agent-card {
-        background-color: #f0f2f6;
+        background-color: #252836;
         padding: 1rem;
         border-radius: 0.5rem;
         margin: 0.5rem 0;
-        border-left: 4px solid #1f77b4;
+        border-left: 3px solid #6B8E9F;
+        border: 1px solid rgba(107, 142, 159, 0.2);
     }
+    
+    .agent-card:hover {
+        border-color: rgba(107, 142, 159, 0.4);
+    }
+    
+    /* Alert Styling - Soft Colors */
     .alert-critical {
-        background-color: #ffebee;
-        padding: 0.5rem;
-        border-radius: 0.25rem;
-        border-left: 4px solid #d32f2f;
-    }
-    .alert-high {
-        background-color: #fff3e0;
-        padding: 0.5rem;
-        border-radius: 0.25rem;
-        border-left: 4px solid #f57c00;
-    }
-    .alert-medium {
-        background-color: #fff9c4;
-        padding: 0.5rem;
-        border-radius: 0.25rem;
-        border-left: 4px solid #fbc02d;
-    }
-    .alert-low {
-        background-color: #e8f5e9;
-        padding: 0.5rem;
-        border-radius: 0.25rem;
-        border-left: 4px solid #388e3c;
-    }
-    .metric-card {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
+        background-color: rgba(220, 53, 69, 0.08);
         padding: 1rem;
         border-radius: 0.5rem;
+        border-left: 3px solid #C84E5C;
+        margin: 0.5rem 0;
+    }
+    
+    .alert-high {
+        background-color: rgba(255, 152, 0, 0.08);
+        padding: 1rem;
+        border-radius: 0.5rem;
+        border-left: 3px solid #D4A574;
+        margin: 0.5rem 0;
+    }
+    
+    .alert-medium {
+        background-color: rgba(255, 193, 7, 0.08);
+        padding: 1rem;
+        border-radius: 0.5rem;
+        border-left: 3px solid #D4B86A;
+        margin: 0.5rem 0;
+    }
+    
+    .alert-low {
+        background-color: rgba(76, 175, 80, 0.08);
+        padding: 1rem;
+        border-radius: 0.5rem;
+        border-left: 3px solid #81A684;
+        margin: 0.5rem 0;
+    }
+    
+    /* Metric Cards - Subtle */
+    .metric-card {
+        background-color: #252836;
+        color: #E8EAED;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
         text-align: center;
+        border: 1px solid rgba(107, 142, 159, 0.15);
+    }
+    
+    /* Sidebar Styling */
+    .css-1d391kg {
+        background-color: #1A1D29;
+    }
+    
+    /* Button Styling - Soft */
+    .stButton > button {
+        background-color: #6B8E9F;
+        color: #FFFFFF;
+        font-weight: 500;
+        border: none;
+        border-radius: 0.5rem;
+        padding: 0.5rem 1.5rem;
+        transition: background-color 0.2s ease;
+    }
+    
+    .stButton > button:hover {
+        background-color: #7A9FB0;
+    }
+    
+    /* Tab Styling */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 4px;
+    }
+    
+    .stTabs [data-baseweb="tab"] {
+        background-color: #252836;
+        color: #9AA0A6;
+        border-radius: 0.5rem 0.5rem 0 0;
+        padding: 0.75rem 1.5rem;
+    }
+    
+    .stTabs [aria-selected="true"] {
+        background-color: #6B8E9F;
+        color: #FFFFFF;
+        font-weight: 500;
+    }
+    
+    /* Input Fields */
+    .stTextInput > div > div > input {
+        background-color: #252836;
+        color: #E8EAED;
+        border: 1px solid rgba(107, 142, 159, 0.2);
+    }
+    
+    .stTextArea > div > div > textarea {
+        background-color: #252836;
+        color: #E8EAED;
+        border: 1px solid rgba(107, 142, 159, 0.2);
+    }
+    
+    /* Selectbox */
+    .stSelectbox > div > div {
+        background-color: #252836;
+        color: #E8EAED;
+    }
+    
+    /* Expander */
+    .streamlit-expanderHeader {
+        background-color: #252836;
+        color: #E8EAED;
+        border-radius: 0.5rem;
+    }
+    
+    /* Divider */
+    hr {
+        border-color: rgba(107, 142, 159, 0.15);
+        margin: 1.5rem 0;
+    }
+    
+    /* Info/Warning/Success Boxes - Soft */
+    .stInfo {
+        background-color: rgba(107, 142, 159, 0.08);
+        border-left: 3px solid #6B8E9F;
+    }
+    
+    .stSuccess {
+        background-color: rgba(76, 175, 80, 0.08);
+        border-left: 3px solid #81A684;
+    }
+    
+    .stWarning {
+        background-color: rgba(255, 193, 7, 0.08);
+        border-left: 3px solid #D4B86A;
+    }
+    
+    .stError {
+        background-color: rgba(220, 53, 69, 0.08);
+        border-left: 3px solid #C84E5C;
+    }
+    
+    /* Code Blocks */
+    .stCode {
+        background-color: #252836;
+        border: 1px solid rgba(107, 142, 159, 0.2);
+        border-radius: 0.5rem;
+    }
+    
+    /* JSON Display */
+    .stJson {
+        background-color: #252836;
+        border: 1px solid rgba(107, 142, 159, 0.2);
+        border-radius: 0.5rem;
+    }
+    
+    /* Hide Streamlit branding */
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+    header {visibility: hidden;}
+    
+    /* Custom Scrollbar - Soft */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        background: #1A1D29;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: #6B8E9F;
+        border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+        background: #7A9FB0;
     }
     </style>
 """, unsafe_allow_html=True)
@@ -99,9 +256,15 @@ def get_coordinator():
         st.error(f"Error initializing coordinator: {e}")
         return None
 
-# Header
-st.markdown('<h1 class="main-header">🛡️ Cybersecurity Multi-Agent System</h1>', unsafe_allow_html=True)
-st.markdown("### Real-time threat detection, vulnerability scanning, and incident response")
+# Header with soft professional theme
+st.markdown("""
+    <div style="text-align: center; padding: 2rem 0; margin-bottom: 2rem;">
+        <h1 class="main-header">🛡️ Cybersecurity Multi-Agent System</h1>
+        <h3 style="color: #9AA0A6; font-weight: 300; letter-spacing: 0.5px; margin-top: 0.5rem;">
+            Real-time threat detection, vulnerability scanning, and incident response
+        </h3>
+    </div>
+""", unsafe_allow_html=True)
 
 # Sidebar
 with st.sidebar:
@@ -247,6 +410,7 @@ with tab2:
                 "2024-01-15 10:24:00 SELECT * FROM users WHERE id=1 OR 1=1--",
             ]
             st.code("\n".join(log_entries))
+            st.success(f"✅ Using {len(log_entries)} demo log entries")
         
         st.info(f"📊 {len(log_entries)} log entries ready")
         
@@ -288,11 +452,29 @@ with tab2:
             }
         else:  # Demo data
             system_info = {
-                "software": {"web_server": "Apache 2.0.0"},
-                "configuration": {"debug_mode": True},
-                "password_policy": {"password_length": 8}
+                "software": {
+                    "Apache": "1.9.0",  # Vulnerable version (<2.0.0)
+                    "MySQL": "1.4.0",   # Vulnerable version (<1.5.0)
+                    "Python": "3.8.0",
+                    "Django": "3.2.0"
+                },
+                "configuration": {
+                    "debug_mode": True,  # Will trigger insecure configuration alert
+                    "ssl_enabled": False
+                },
+                "files": [
+                    {
+                        "path": "/config/api_keys.txt",
+                        "content": "API_KEY=example_api_key_1234567890abcdefghijklmnopqrstuvwxyz"
+                    },
+                    {
+                        "path": "/config/database.conf",
+                        "content": "password=SuperSecret123!"
+                    }
+                ]
             }
             st.json(system_info)
+            st.success(f"✅ Using demo system info with {len(system_info.get('software', {}))} software packages")
         
         # Threat indicators
         st.markdown("#### 🎯 Threat Indicators")
@@ -328,9 +510,13 @@ with tab2:
                 indicators = [indicator]
         else:  # Demo data
             indicators = [
-                {"ip_address": "192.168.100.50", "context": {"source": "firewall"}}
+                {"ip_address": "192.168.100.50", "context": {"source": "firewall"}},
+                {"ip_address": "192.168.100.100", "context": {"source": "ids", "threat_score": 85}},
+                {"domain": "malicious-domain.com", "context": {"source": "threat_intel"}},
+                {"ip_address": "203.0.113.50", "context": {"source": "firewall", "blocked": True}}
             ]
             st.json(indicators)
+            st.success(f"✅ Using {len(indicators)} demo threat indicators")
         
         st.info(f"🎯 {len(indicators)} threat indicators ready")
         
@@ -342,16 +528,42 @@ with tab2:
             else:
                 with st.spinner("🔄 Processing through multi-agent system..."):
                     try:
+                        # Prepare inputs
+                        log_input = log_entries if log_entries else None
+                        system_input = system_info if (system_info and len(system_info) > 0) else None
+                        indicators_input = indicators if indicators else None
+                        
+                        # Show input summary
+                        with st.expander("📋 Input Summary", expanded=False):
+                            st.write(f"**Log Entries:** {len(log_entries) if log_entries else 0}")
+                            st.write(f"**System Info:** {'✅ Present' if system_input else '❌ Missing'}")
+                            st.write(f"**Threat Indicators:** {len(indicators) if indicators else 0}")
+                        
                         result = st.session_state.coordinator.process_security_event(
-                            log_entries=log_entries if log_entries else None,
-                            system_info=system_info if system_info else None,
-                            indicators=indicators if indicators else None
+                            log_entries=log_input,
+                            system_info=system_input,
+                            indicators=indicators_input
                         )
+                        
+                        # Show result summary
+                        with st.expander("📊 Result Summary", expanded=False):
+                            st.write(f"**Log Alerts:** {len(result.get('log_alerts', []))}")
+                            st.write(f"**Threat Alerts:** {len(result.get('threat_alerts', []))}")
+                            st.write(f"**Vulnerability Alerts:** {len(result.get('vulnerability_alerts', []))}")
+                            st.write(f"**Policy Alerts:** {len(result.get('policy_alerts', []))}")
+                            
+                            if len(result.get('threat_alerts', [])) == 0 and indicators_input:
+                                st.warning("⚠️ No threat alerts generated. Check threat intelligence agent.")
+                            if len(result.get('vulnerability_alerts', [])) == 0 and system_input:
+                                st.warning("⚠️ No vulnerability alerts generated. Check vulnerability scanner agent.")
+                        
                         st.session_state.results = result
                         st.success("✅ Analysis complete!")
                         st.rerun()
                     except Exception as e:
                         st.error(f"❌ Error during analysis: {e}")
+                        import traceback
+                        st.code(traceback.format_exc())
 
 with tab3:
     st.header("📈 Analysis Results")

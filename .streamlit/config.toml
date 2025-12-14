@@ -1,0 +1,12 @@
+[theme]
+# Soft Professional Dark Theme Configuration
+primaryColor = "#6B8E9F"  # Soft muted blue-gray - subtle accent color
+backgroundColor = "#1A1D29"  # Soft dark background
+secondaryBackgroundColor = "#252836"  # Soft card/container background
+textColor = "#E8EAED"  # Soft light text for readability
+font = "sans serif"
+
+[server]
+headless = true
+enableXsrfProtection = false
+port = 7860

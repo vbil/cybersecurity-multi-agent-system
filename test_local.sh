@@ -1,108 +1,100 @@
 #!/bin/bash
-# Quick local test script for macOS/Linux
+# Quick local test script for Cybersecurity Multi-Agent System
 
-echo "=========================================="
-echo "🧪 Testing Cybersecurity App Locally"
-echo "=========================================="
+echo "🧪 Testing Cybersecurity Multi-Agent System..."
 echo ""
 
-# Check if in correct directory
-if [ ! -f "app.py" ]; then
-    echo "❌ Error: app.py not found!"
-    echo "   Please run this script from the project directory"
+# Colors
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+# Test Python availability
+echo "1. Checking Python..."
+if ! command -v python3 &> /dev/null && ! command -v python &> /dev/null; then
+    echo -e "${RED}❌ Python not found${NC}"
     exit 1
 fi
-
-echo "✅ Found app.py"
-echo ""
-
-# Check Python
-echo "📋 Checking Python..."
-python --version
-if [ $? -ne 0 ]; then
-    echo "❌ Python not found!"
-    exit 1
-fi
-echo ""
-
-# Check dependencies
-echo "📦 Checking dependencies..."
-python -c "import streamlit" 2>/dev/null
-if [ $? -ne 0 ]; then
-    echo "⚠️  Streamlit not installed"
-    echo "   Installing dependencies..."
-    pip install streamlit langgraph pandas plotly
-else
-    echo "✅ Streamlit installed"
-fi
-
-python -c "import langgraph" 2>/dev/null
-if [ $? -ne 0 ]; then
-    echo "⚠️  LangGraph not installed"
-    pip install langgraph
-else
-    echo "✅ LangGraph installed"
-fi
-
-python -c "import pandas" 2>/dev/null
-if [ $? -ne 0 ]; then
-    echo "⚠️  Pandas not installed"
-    pip install pandas
-else
-    echo "✅ Pandas installed"
-fi
-
-python -c "import plotly" 2>/dev/null
-if [ $? -ne 0 ]; then
-    echo "⚠️  Plotly not installed"
-    pip install plotly
-else
-    echo "✅ Plotly installed"
-fi
-echo ""
+echo -e "${GREEN}✅ Python found${NC}"
 
 # Test imports
-echo "🔍 Testing imports..."
-python -c "from coordinator_langgraph import LangGraphCoordinator" 2>/dev/null
-if [ $? -eq 0 ]; then
-    echo "✅ Coordinator imports OK"
-else
-    echo "❌ Coordinator import failed!"
-    echo "   Check coordinator_langgraph.py exists"
-    exit 1
-fi
-
-python -c "from agents import LogMonitorAgent" 2>/dev/null
-if [ $? -eq 0 ]; then
-    echo "✅ Agents import OK"
-else
-    echo "❌ Agents import failed!"
-    echo "   Check agents/ folder exists"
-    exit 1
-fi
 echo ""
+echo "2. Testing imports..."
+if python3 -c "from coordinator_langgraph import LangGraphCoordinator; print('OK')" 2>/dev/null || python -c "from coordinator_langgraph import LangGraphCoordinator; print('OK')" 2>/dev/null; then
+    echo -e "${GREEN}✅ Imports OK${NC}"
+else
+    echo -e "${RED}❌ Import failed - install dependencies: pip install -r requirements.txt${NC}"
+    exit 1
+fi
 
-# Check file structure
-echo "📁 Checking file structure..."
-files=("app.py" "coordinator_langgraph.py" "config.json" "agents/__init__.py" "agents/base_agent.py")
+# Check required files
+echo ""
+echo "3. Checking required files..."
+files=("app.py" "coordinator_langgraph.py" "requirements.txt" "config.json")
+all_files_ok=true
+
 for file in "${files[@]}"; do
     if [ -f "$file" ]; then
-        echo "✅ $file"
+        echo -e "${GREEN}✅ $file${NC}"
     else
-        echo "❌ $file missing!"
-        exit 1
+        echo -e "${RED}❌ $file missing${NC}"
+        all_files_ok=false
     fi
 done
-echo ""
 
-# All checks passed
-echo "=========================================="
-echo "✅ All checks passed!"
-echo "=========================================="
+# Check agents directory
 echo ""
-echo "🚀 Ready to run:"
-echo "   streamlit run app.py"
-echo ""
-echo "Then open: http://localhost:8501"
-echo ""
+echo "4. Checking agents directory..."
+if [ -d "agents" ]; then
+    echo -e "${GREEN}✅ agents/ directory exists${NC}"
+    agent_files=("agents/__init__.py" "agents/base_agent.py" "agents/log_monitor_agent.py" "agents/threat_intelligence_agent.py" "agents/vulnerability_scanner_agent.py" "agents/incident_response_agent.py" "agents/policy_checker_agent.py")
+    for file in "${agent_files[@]}"; do
+        if [ -f "$file" ]; then
+            echo -e "${GREEN}  ✅ $file${NC}"
+        else
+            echo -e "${YELLOW}  ⚠️  $file missing${NC}"
+        fi
+    done
+else
+    echo -e "${RED}❌ agents/ directory missing${NC}"
+    all_files_ok=false
+fi
 
+# Check dependencies
+echo ""
+echo "5. Checking dependencies..."
+deps=("streamlit" "langgraph" "pandas" "plotly" "requests")
+missing_deps=()
+
+for dep in "${deps[@]}"; do
+    if python3 -c "import $dep" 2>/dev/null || python -c "import $dep" 2>/dev/null; then
+        echo -e "${GREEN}  ✅ $dep${NC}"
+    else
+        echo -e "${RED}  ❌ $dep missing${NC}"
+        missing_deps+=("$dep")
+    fi
+done
+
+# Summary
+echo ""
+echo "=========================================="
+if [ "$all_files_ok" = true ] && [ ${#missing_deps[@]} -eq 0 ]; then
+    echo -e "${GREEN}✅ All checks passed!${NC}"
+    echo ""
+    echo "🚀 Ready to test:"
+    echo "   streamlit run app.py"
+    echo ""
+    echo "Or test with Docker (exact Hugging Face environment):"
+    echo "   docker build -t cybersecurity-app ."
+    echo "   docker run -p 7860:7860 cybersecurity-app"
+    exit 0
+else
+    echo -e "${RED}❌ Some checks failed${NC}"
+    echo ""
+    if [ ${#missing_deps[@]} -gt 0 ]; then
+        echo "Install missing dependencies:"
+        echo "   pip install -r requirements.txt"
+    fi
+    exit 1
+fi

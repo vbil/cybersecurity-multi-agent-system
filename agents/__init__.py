@@ -8,6 +8,7 @@ from .threat_intelligence_agent import ThreatIntelligenceAgent
 from .vulnerability_scanner_agent import VulnerabilityScannerAgent
 from .incident_response_agent import IncidentResponseAgent, Incident, IncidentStatus
 from .policy_checker_agent import PolicyCheckerAgent
+from .external_api_agent import ExternalAPIAgent
 
 # Optional CVE RAG Agent
 try:
@@ -29,6 +30,7 @@ __all__ = [
     "Incident",
     "IncidentStatus",
     "PolicyCheckerAgent",
+    "ExternalAPIAgent",
 ]
 
 if CVE_RAG_AVAILABLE:
